@@ -249,13 +249,9 @@ function extractTxPubKey(extra) {
                     break
                 }
             }
-            case 0x02: { reader.readVarint(); break }
-            case 0x03: { reader.readVarint(); break }
-            case 0x04: {
-                const count = reader.readVarint()
-                reader.readBytes(count * 32)
-                break
-            }
+            case 0x02: { reader.readBytes(reader.readVarint()); break }
+            case 0x03: { reader.readBytes(reader.readVarint()); break }
+            case 0x04: { reader.readBytes(reader.readVarint() * 32); break }
             default: return null
         }
     }
@@ -278,8 +274,8 @@ function BufferReader(buffer) {
         },
         readByte() { return buffer[offset++] },
         readBytes(n) {
-            const bytes = buffer.subarray(offset, offset + n)
-            offset += n
+            const bytes = buffer.subarray(offset, offset + (n || 0))
+            offset += (n || 0)
             return bytes
         }
     }
